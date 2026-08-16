@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSVTU Student Marks Management & Result Portal</title>
+  <!-- Google Fonts Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. LOGIN / CREDENTIALS ENTRY SCREEN -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container glass-panel">
+      <div class="auth-header">
+        <h1>CSVTU Portal</h1>
+        <p>Student Marks Management & Result Portal</p>
+      </div>
+
+      <div class="tab-group">
+        <button id="tab-student" class="tab-btn active" onclick="switchTab('student')">Student Access</button>
+        <button id="tab-admin" class="tab-btn" onclick="switchTab('admin')">Staff / Admin</button>
+      </div>
+
+      <!-- Student Login Form -->
+      <form id="student-login-form" onsubmit="handleLogin(event, 'student')">
+        <div class="form-group">
+          <label for="student-roll">Roll Number / Enrollment No.</label>
+          <input type="text" id="student-roll" placeholder="e.g. CSVTU101" required>
+        </div>
+        <div class="form-group">
+          <label for="student-password">Password</label>
+          <input type="password" id="student-password" placeholder="Enter student password" required>
+        </div>
+        <button type="submit" class="btn-primary">View Results</button>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="admin-login-form" style="display: none;" onsubmit="handleLogin(event, 'admin')">
+        <div class="form-group">
+          <label for="admin-user">Username</label>
+          <input type="text" id="admin-user" placeholder="Enter admin username" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-pass">Password</label>
+          <input type="password" id="admin-pass" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-primary">Admin Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. STUDENT DASHBOARD SCREEN -->
+  <div id="student-screen" class="screen">
+    <header class="portal-header glass-panel">
+      <div class="logo-section">
+        <div class="logo-text">
+          <h2>CSVTU Portal</h2>
+          <p>Student Performance Index</p>
+        </div>
+      </div>
+      <div class="user-profile">
+        <span id="student-welcome-name" style="font-weight: 500;">Welcome, Student</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Profile Card Sidebar -->
+      <aside class="profile-card glass-panel">
+        <div class="avatar" id="student-avatar-initials">AV</div>
+        <div class="profile-info">
+          <h3 id="profile-name">Aarav Verma</h3>
+          <p id="profile-roll">Roll No: CSVTU101</p>
+        </div>
+        <div class="profile-details">
+          <div class="detail-item">
+            <span>Course:</span>
+            <span id="profile-course">B.Tech (CSE)</span>
+          </div>
+          <div class="detail-item">
+            <span>Batch:</span>
+            <span id="profile-batch">2023-2027</span>
+          </div>
+          <div class="detail-item">
+            <span>Enrollment No:</span>
+            <span id="profile-enroll">ENR1019283</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Results Display -->
+      <main class="main-content">
+        <!-- Summarized Stats -->
+        <div class="stats-grid">
+          <div class="stat-card glass-panel">
+            <h4>Cumulative GPA (CGPA)</h4>
+            <div class="stat-value" id="stat-cgpa">8.45</div>
+          </div>
+          <div class="stat-card glass-panel">
+            <h4>Current SGPA</h4>
+            <div class="stat-value" id="stat-sgpa">8.80</div>
+          </div>
+          <div class="stat-card glass-panel">
+            <h4>Total Marks Scored</h4>
+            <div class="stat-value" id="stat-total-marks">440 / 500</div>
+          </div>
+        </div>
+
+        <!-- Filters & Performance Breakdown -->
+        <div class="glass-panel">
+          <div class="filter-bar">
+            <h3>Subject-Wise Grade Sheet</h3>
+            <div class="filter-controls">
+              <label for="sem-filter" style="font-size: 0.85rem; color: var(--text-muted);">Semester:</label>
+              <select id="sem-filter" class="filter-select" onchange="loadStudentMarks()">
+                <option value="1">Semester I</option>
+                <option value="2">Semester II</option>
+                <option value="3">Semester III</option>
+                <option value="4">Semester IV</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject Code</th>
+                  <th>Subject Name</th>
+                  <th>Obtained Marks</th>
+                  <th>Max Marks</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="student-marks-tbody">
+                <!-- Subject rows will be loaded dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN PORTAL SCREEN -->
+  <div id="admin-screen" class="screen">
+    <header class="portal-header glass-panel">
+      <div class="logo-section">
+        <div class="logo-text">
+          <h2>CSVTU Portal</h2>
+          <p>Academic Staff Administration</p>
+        </div>
+      </div>
+      <div class="user-profile">
+        <span style="font-weight: 500;">Welcome, Admin Staff</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+     <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+      <main class="main-content">
+        <div class="admin-actions" style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+          <h2>Manage Student Results & Records</h2>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <label for="admin-branch-filter" style="font-weight: bold; font-size: 14px;">Select Branch:</label>
+            <select id="admin-branch-filter" class="filter-select" onchange="loadAdminDashboard()" style="padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+              <option value="B.Tech (CSE)">B.Tech (Computer Science - CSE)</option>
+              <option value="B.Tech (ET&T)">B.Tech (Electronics - ET&T)</option>
+              <option value="B.Tech (Civil)">B.Tech (Civil Engineering)</option>
+              <option value="B.Tech (Mech)">B.Tech (Mechanical Engineering)</option>
+            </select>
+          </div>
+          <button class="btn-secondary" onclick="openStudentModal()" style="margin-left: auto;">+ Add Student Record</button>
+        </div>
+
+        <!-- 8 separate semester sections -->
+        <div id="semesters-admin-sections">
+          <!-- Dynamically populated tables for Semesters 1 to 8 -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- STUDENT ADD/EDIT MODAL -->
+  <div id="student-modal" class="modal">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Student Record</h3>
+        <button class="modal-close" onclick="closeStudentModal()">&times;</button>
+      </div>
+      <form id="student-form" onsubmit="saveStudent(event)">
+        <input type="hidden" id="edit-original-roll">
+        
+        <div class="form-group">
+          <label for="modal-roll">Roll Number</label>
+          <input type="text" id="modal-roll" placeholder="e.g. CSVTU101" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-name">Student Name</label>
+          <input type="text" id="modal-name" placeholder="Full Name" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-dob">Date of Birth</label>
+          <input type="date" id="modal-dob" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-course">Course / Branch</label>
+          <input type="text" id="modal-course" placeholder="e.g. B.Tech (CSE)" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-enroll">Enrollment Number</label>
+          <input type="text" id="modal-enroll" placeholder="e.g. ENR1019283" required>
+        </div>
+        <div class="form-group">
+          <label for="modal-sem">Current Semester</label>
+          <select id="modal-sem" required>
+            <option value="1">Semester I</option>
+            <option value="2">Semester II</option>
+            <option value="3">Semester III</option>
+            <option value="4">Semester IV</option>
+            <option value="5">Semester V</option>
+            <option value="6">Semester VI</option>
+            <option value="7">Semester VII</option>
+            <option value="8">Semester VIII</option>
+          </select>
+        </div>
+
+        <h4 style="margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Subject Marks Setup</h4>
+        
+        <div id="subjects-container">
+          <!-- Dynamically generated rows for subjects scores entry -->
+        </div>
+
+        <div class="btn-action-group">
+          <button type="button" class="btn-ghost" onclick="closeStudentModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="width: auto;">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p>&copy; 2026 Chhattisgarh Swami Vivekanand Technical University (CSVTU). All Rights Reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
